@@ -196,21 +196,6 @@ Use absolute paths in cron jobs and redirect output to a log when troubleshootin
 6. Check disk space: `df -h`, then locate large directories with `du -sh`.
 7. Make one safe change at a time and verify.
 
-## Interview revision
 
-**Q: Difference between `df` and `du`?**  
-A: `df` shows filesystem-level free and used space. `du` estimates the space used by selected files and directories.
-
-**Q: Difference between `rm` and `rmdir`?**  
-A: `rm` removes files; `rmdir` removes empty directories.
-
-**Q: Difference between `sudo` and `sudo -i`?**  
-A: `sudo` runs a command with elevated privileges. `sudo -i` starts a root login shell.
-
-**Q: What does `chmod 755` mean?**  
-A: Owner gets read, write and execute; group and others get read and execute.
-
-**Q: How do you follow a log file live?**  
-A: Use `tail -f app.log`.
 
 ---
