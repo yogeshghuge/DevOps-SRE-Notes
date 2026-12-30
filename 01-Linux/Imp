@@ -1,0 +1,382 @@
+Linux Commands Cheat Sheet
+A practical reference for Linux administration and SRE learning.
+Commands and options are grouped by task so they are easier to revise.
+Safety note: Be especially careful with rm -rf, chmod -R,
+chown -R, kill -9, shutdown, and reboot. Check the target and
+understand the impact before running them. Commands that change system
+configuration may require sudo.
+
+1. Navigation and directory management
+  Command                 Purpose                 Useful options / examples
+  pwd                   Print the current       pwd
+working directory       
+
+  ls                    List directory contents ls -l long format;
+ls -a hidden files;
+ls -h human-readable
+sizes with long listing;
+ls -t sort by
+modification time; ls -i
+show inode
+
+  cd                    Change directory        cd or cd ~ home;
+cd .. parent; cd -
+previous directory
+
+  mkdir                 Create directories      mkdir project;
+mkdir -p app/logs create
+parent directories;
+mkdir -m 755 secure-dir
+set mode at creation
+
+  rmdir                 Remove empty            rmdir old-dir;
+directories             rmdir -p parent/child
+remove empty parent
+directories too
+clear                 Clear the terminal      clear
+display
+2. Create, copy, move and remove files
+  Command                 Purpose                 Useful options /
+examples
+  touch                 Create an empty file or touch notes.txt;
+update timestamps       touch -c file do not
+create a missing file;
+touch -m file change
+modification time
+
+  cat                   Display or concatenate  cat file;
+files                   cat -n file number
+all lines;
+cat -b file number
+non-empty lines
+
+  tac                   Display file lines in   tac file.txt
+reverse order           
+
+  cp                    Copy files and          cp a.txt b.txt;
+directories             cp -r dir/ backup/;
+cp -p preserve mode
+and timestamps; cp -i
+prompt before overwrite
+
+  mv                    Move or rename files    mv old.txt new.txt;
+and directories         mv -i prompt before
+overwrite; mv -u move
+when source is newer
+rm                    Remove files and        rm file; rm -i file
+directories             prompt; rm -r dir
+remove directory
+recursively;
+rm -f file force
+without prompting
+Important: rm -r recursively removes a directory. rm -rf
+suppresses prompts and can cause serious data loss if the path is wrong.
+Verify the path first.
+3. Read and inspect file contents
+  Command                 Purpose                 Useful options / examples
+  head                  Display the beginning   head file; head -n 20 file;
+of a file               head -c 100 file
+
+  tail                  Display the end of a    tail file;
+file                    tail -n 50 app.log;
+tail -f app.log follow new
+log entries
+
+  less                  Read a file page by     less file; less -N file
+page                    show line numbers; press q to
+quit
+
+  more                  Read a file page by     more file; more -20 file
+page                    display 20 lines per page
+
+  zcat                  Display the contents of zcat app.log.gz
+gzip-compressed files   
+
+  zgrep                 Search inside           zgrep -i "error" app.log.gz
+gzip-compressed files   
+stat                  Display file or         stat file; stat -f /var
+filesystem status       filesystem status
+4. Search and compare text or files
+  Command                 Purpose                 Useful options / examples
+  grep                  Search text using       grep "ERROR" app.log; -i
+patterns                ignore case; -v invert match;
+-c count matches; -l show
+matching filenames; -n show
+line numbers; -A 3, -B 3,
+-C 3 show context
+
+  egrep                 Extended                Prefer grep -E "pattern" file
+regular-expression
+search                  
+
+  fgrep                 Fixed-string search     Prefer
+grep -F "literal.text" file
+
+  find                  Search for files and    find /var/log -name "*.log";
+directories             -iname ignore case; -type f
+files; -type d directories;
+-size +100M; -mtime -7;
+-mmin -60; -user ubuntu;
+-perm 644
+
+  locate                Search a filename       locate nginx.conf;
+database                locate -i nginx;
+locate -n 10 nginx
+
+  diff                  Compare files line by   diff a.txt b.txt; -u unified
+line                    output; -i ignore case; -w
+ignore whitespace
+wc                    Count lines, words and  wc -l file; wc -w file;
+bytes                   wc -c file; wc -m file;
+wc -L file longest line length
+Note: locate uses an index/database, so very recent files may not
+appear until that database is updated. find searches the filesystem
+directly.
+5. Text-processing commands
+  Command                 Purpose                 Useful options / examples
+  cut                   Extract fields or       cut -d ':' -f 1 /etc/passwd; -d
+character positions     delimiter; -f fields; -c characters;
+-b bytes
+
+  sort                  Sort lines              sort names.txt; -r reverse; -n
+numeric; -k 2 sort by field 2; -u
+unique sorted output
+
+  uniq                  Report or filter        sort names.txt \| uniq; uniq -c
+adjacent repeated lines count; uniq -d duplicates; uniq -u
+non-duplicate lines
+
+  sed                   Stream editor for       sed 's/old/new/g' file;
+filtering and           sed -n '1,10p' file;
+substitutions           sed -i 's/old/new/g' file edit in
+place
+
+  awk                   Process text by fields  awk '{print $1}' file;
+and patterns            awk -F ':' '{print $1}' /etc/passwd;
+NR record/line number; NF number of
+fields
+echo                  Print text              echo "Hello"; echo -n "No newline";
+echo -e "one\ntwo"
+Example pipeline:
+grep -i "error" app.log | sort | uniq -c
+A pipeline (|) sends the output of one command to the input of the
+next.
+6. Permissions, ownership and users
+  Command                 Purpose                 Useful options / examples
+  chmod                 Change file permissions chmod 755 script.sh; chmod u+x script.sh;
+chmod -R 755 directory/
+
+  chown                 Change owner and        sudo chown ubuntu:ubuntu file;
+optionally group        sudo chown -R ubuntu:ubuntu directory/
+
+  chgrp                 Change group ownership  sudo chgrp developers file;
+sudo chgrp -R developers directory/
+
+  umask                 Display or set the      umask; umask -S symbolic display;
+default permission mask umask 027 set mask for the current shell
+
+  sudo                  Run a command with      sudo systemctl status ssh;
+elevated privileges     sudo -u postgres command; sudo -l list
+permitted commands; sudo -i root login
+shell
+
+  passwd                Change a user's         passwd; sudo passwd username;
+password                sudo passwd -l username lock;
+sudo passwd -u username unlock
+chpasswd              Update passwords from   echo 'username:password' \| sudo chpasswd
+standard input          --- avoid putting real passwords in shell
+history or scripts
+Permission numbers
+Number Permission
+
+   `7` read + write + execute (`rwx`)
+   `6` read + write (`rw-`)
+   `5` read + execute (`r-x`)
+   `4` read only (`r--`)
+   `0` no permissions (`---`)
+For chmod 755 file: owner gets rwx; group and others get r-x.
+
+umask removes permissions from the default creation mode. Typical base
+modes are 666 for files and 777 for directories; for example, a
+umask of 022 commonly results in 644 files and 755 directories.
+7. Process and job management
+  Command                 Purpose                 Useful options /
+examples
+  ps                    Show process status     ps -ef full-format
+list; ps aux
+BSD-style list with
+CPU/memory columns
+
+  top                   Monitor processes and   top; top -u ubuntu;
+system activity live    top -p 1234;
+top -n 1
+
+  kill                  Send a signal to a      kill 1234 sends
+process                 SIGTERM by default;
+kill -15 1234
+graceful request;
+kill -9 1234 SIGKILL
+force
+
+  bg                    Resume a stopped job in bg %1
+the background          
+
+  fg                    Bring a background job  fg %1
+to the foreground       
+sar                   Report system activity  sar -u CPU; sar -r
+(from the sysstat       memory; sar -q
+package)                load/queue
+Good practice: Try the default kill PID (SIGTERM) first. Use
+kill -9 only when a process does not respond to a graceful termination
+request.
+8. Disk and memory
+  Command                 Purpose                 Useful options / examples
+  df                    Show filesystem free    df -h; df -T include
+and used space          filesystem type; df -k
+kilobytes
+
+  du                    Estimate file and       du -h file;
+directory space usage   du -sh directory/;
+du -h --max-depth=1 /var
+free                  Show RAM and swap usage free -h; free -m;
+free -s 2 refresh every 2
+seconds
+Remember: df reports filesystem usage. du estimates usage by
+files and directories. If df shows a full filesystem but du does not
+explain it, investigate deleted-but-open files and mount points.
+9. Scheduling tasks with cron
+  Command        Purpose
+  crontab -l   List the current user's cron jobs
+crontab -e   Edit the current user's cron jobs
+crontab -r   Remove the current user's crontab --- use carefully
+
+Cron format:
+* * * * * command
+| | | | |
+| | | | +-- day of week (0-7; Sunday is 0 or 7 on common cron implementations)
+| | | +---- month (1-12)
+| | +------ day of month (1-31)
+| +-------- hour (0-23)
++---------- minute (0-59)
+Example --- run a script every day at 2:30 AM:
+30 2 * * * /home/ubuntu/backup.sh
+Use absolute paths and redirect output to a log when troubleshooting:
+30 2 * * * /home/ubuntu/backup.sh >> /home/ubuntu/backup.log 2>&1
+10. Remote access and file transfer
+  Command                 Purpose                 Useful options / examples
+  ssh                   Connect securely to a   ssh ubuntu@192.0.2.10; -p 2222
+remote system           port; -i key.pem identity key;
+-l ubuntu username
+scp                   Copy files over SSH     scp file.txt ubuntu@host:/tmp/;
+-r directories; -P 2222 port
+(uppercase P); -p preserve
+times/modes; -C compression
+Example:
+scp -i my-key.pem -P 22 app.log ubuntu@203.0.113.10:/home/ubuntu/
+11. Archive and compression
+  Command                 Purpose                 Useful options / examples
+  zip                   Create ZIP archives     zip archive.zip file.txt;
+zip -r backup.zip directory/;
+zip -e archive.zip file encrypt
+archive
+
+  tar                   Create, inspect and     tar -czvf backup.tar.gz directory/;
+extract tar archives    tar -xzvf backup.tar.gz;
+tar -tvf backup.tar list contents
+
+  gzip                  Compress files using    gzip file; gzip -k file keep
+gzip                    original; gzip -d file.gz decompress;
+gzip -1 faster compression; gzip -9
+higher compression
+
+  gunzip                Decompress gzip files   gunzip file.gz
+zcat                  Read gzip-compressed    zcat file.gz
+content without
+manually extracting
+Common tar flags: -c create, -x extract, -t list, -z gzip,
+-j bzip2, -v verbose, -f archive filename.
+12. System information and login sessions
+  Command                 Purpose                 Useful options /
+examples
+  date                  Display date and time   date;
+date +%Y-%m-%d;
+date +%T
+
+  cal                   Display a calendar (if  cal; cal -3;
+installed)              cal -y
+
+  who                   Show logged-in users    who; who -u;
+who -b last boot time
+
+  whoami                Show the effective      whoami
+username                
+
+  users                 Print usernames         users
+currently logged in     
+
+  which                 Show the command found  which -a python
+through PATH            
+
+  hostname              Show or set the system  hostname;
+hostname                hostname -i;
+hostname -f
+
+  uname                 Show kernel/system      uname -a; uname -r;
+information             uname -m
+uptime                Show how long the       uptime; uptime -p;
+system has been running uptime -s
+13. Network connectivity
+  Command                 Purpose                 Useful options /
+examples
+  ping                  Test IP reachability    ping -c 4 8.8.8.8;
+using ICMP echo         ping -i 2 host
+requests                
+A failed ping does not always mean the host is down; ICMP may be
+blocked. Test the actual application port as well when troubleshooting a
+service.
+14. Mail utilities
+  Command                 Purpose                 Useful options
+  mail / mailx        Send or read email from -s subject; -c CC;
+a terminal when a mail  -b BCC; attachment
+client and mail         options vary by
+transport are           implementation
+configured              
+These commands require a configured mail environment. Options can differ
+between mail and mailx implementations.
+15. Shutdown and reboot
+  Command                  Purpose
+  sudo shutdown -h now   Shut down immediately
+sudo shutdown -r now   Reboot immediately
+sudo shutdown +5       Schedule shutdown in 5 minutes
+sudo reboot            Reboot the system
+
+Run shutdown and reboot commands only when you are authorised and
+understand who or what may be affected.
+16. Useful command combinations for support engineers
+# Check the current directory and list hidden files
+pwd
+ls -la
+
+# Find ERROR lines with line numbers
+grep -in "error" /var/log/syslog
+
+# Follow an application log live
+tail -f /var/log/myapp/app.log
+
+# Find files larger than 100 MB under /var
+find /var -type f -size +100M 2>/dev/null
+
+# Show the largest first-level directories under /var
+du -h --max-depth=1 /var 2>/dev/null
+
+# Check filesystem capacity
+df -h
+
+# Check memory and swap
+free -h
+
+# Find a process by name
+pgrep -a nginx
+
+# Check recent service logs
+journalctl -u nginx -n 100 --no-pager
